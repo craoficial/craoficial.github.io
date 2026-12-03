@@ -105,11 +105,17 @@
   </main>
 
   <script>
-    history.replaceState(
-      null,
-      '',
-      window.location.pathname
-    );
+    const parametros = new URLSearchParams(
+  window.location.hash.substring(1)
+);
+
+if (parametros.get("type") === "recovery") {
+  window.location.replace(
+    "/recuperar-senha.html" + window.location.hash
+  );
+} else {
+  history.replaceState(null, "", window.location.pathname);
+}
   </script>
 </body>
 </html>
