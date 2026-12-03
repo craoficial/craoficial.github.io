@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>CRA Challenge</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #080808;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #171717;
+      border: 1px solid #D4AF37;
+      border-radius: 20px;
+      padding: 35px 25px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      color: #D4AF37;
+      font-size: 32px;
+      letter-spacing: 2px;
+    }
+
+    .slogan {
+      color: #aaaaaa;
+      font-size: 14px;
+    }
+
+    .symbol {
+      font-size: 60px;
+      color: #D4AF37;
+      margin: 30px 0;
+    }
+
+    h2 {
+      font-size: 25px;
+    }
+
+    p {
+      color: #cccccc;
+      line-height: 1.7;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #D4AF37;
+      margin: 30px 0;
+    }
+
+    .footer {
+      color: #D4AF37;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>CRA CHALLENGE</h1>
+
+    <p class="slogan">
+      Disciplina. Constância. Evolução.
+    </p>
+
+    <div class="symbol">🐆</div>
+
+    <h2>Bem-vindo ao CRA Challenge!</h2>
+
+    <p>
+      Se você confirmou seu e-mail,
+      já pode retornar ao aplicativo
+      e realizar seu login.
+    </p>
+
+    <p>
+      Caso não consiga entrar, verifique
+      seu e-mail de confirmação.
+    </p>
+
+    <hr>
+
+    <p class="footer">
+      SEU DESAFIO COMEÇA AGORA!
+    </p>
+  </main>
+
+  <script>
+    history.replaceState(
+      null,
+      '',
+      window.location.pathname
+    );
+  </script>
+</body>
+</html>
