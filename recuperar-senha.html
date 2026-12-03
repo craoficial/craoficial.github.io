@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRA Challenge - Recuperar senha</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+  background: #080808;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.container {
+  width: 85%;
+  max-width: 400px;
+  background: #151515;
+  padding: 25px;
+  border: 1px solid #D4AF37;
+  border-radius: 16px;
+  text-align: center;
+}
+h1 {
+  color: #D4AF37;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  box-sizing: border-box;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  background: #D4AF37;
+  color: black;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#mensagem {
+  margin-top: 20px;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>CRA CHALLENGE</h1>
+  <h2>Recuperar senha</h2>
+
+  <p>Cadastre sua nova senha.</p>
+
+  <form id="formulario">
+    <input type="password" id="senha"
+      placeholder="Nova senha"
+      autocomplete="new-password"
+      minlength="8" required disabled>
+
+    <input type="password" id="confirmacao"
+      placeholder="Confirme a nova senha"
+      autocomplete="new-password"
+      minlength="8" required disabled>
+
+    <button id="botao" type="submit" disabled>
+      SALVAR NOVA SENHA
+    </button>
+  </form>
+
+  <p id="mensagem">Validando link de recuperação...</p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://dmovzyhcgpbwpeegqgdn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QrGpDz7lToE_ERicizy2aQ_4eFm1Wz5";
+
+const mensagem = document.getElementById("mensagem");
+const senha = document.getElementById("senha");
+const confirmacao = document.getElementById("confirmacao");
+const botao = document.getElementById("botao");
+
+const parametros = new URLSearchParams(
+  window.location.hash.substring(1)
+);
+
+const linkRecuperacao =
+  parametros.get("type") === "recovery" &&
+  parametros.has("access_token");
+
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+let autorizado = false;
+
+cliente.auth.onAuthStateChange((evento, sessao) => {
+  if (
+    evento === "PASSWORD_RECOVERY" &&
+    sessao &&
+    linkRecuperacao
+  ) {
+    autorizado = true;
+    senha.disabled = false;
+    confirmacao.disabled = false;
+    botao.disabled = false;
+    mensagem.textContent = "Digite sua nova senha.";
+
+    history.replaceState(null, "", location.pathname);
+  }
+});
+
+async function verificarLink() {
+  const { data, error } = await cliente.auth.getSession();
+
+  if (!autorizado) {
+    mensagem.textContent =
+      "Link inválido ou expirado. Solicite uma nova recuperação.";
+  }
+}
+
+verificarLink().catch(() => {
+  mensagem.textContent = "Não foi possível validar o link.";
+});
+
+document.getElementById("formulario")
+  .addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  if (!autorizado) return;
+
+  if (senha.value.length < 8) {
+    mensagem.textContent =
+      "A senha deve ter pelo menos 8 caracteres.";
+    return;
+  }
+
+  if (senha.value !== confirmacao.value) {
+    mensagem.textContent = "As senhas não coincidem.";
+    return;
+  }
+
+  botao.disabled = true;
+  mensagem.textContent = "Salvando nova senha...";
+
+  try {
+    const { error } = await cliente.auth.updateUser({
+      password: senha.value
+    });
+
+    if (error) {
+      mensagem.textContent =
+        "Não foi possível alterar a senha. Verifique os requisitos ou solicite outro link.";
+      botao.disabled = false;
+      return;
+    }
+
+    autorizado = false;
+    senha.value = "";
+    confirmacao.value = "";
+
+    document.getElementById("formulario").style.display = "none";
+
+    mensagem.textContent =
+      "Senha alterada com sucesso! Volte ao aplicativo CRA Challenge e faça seu login.";
+
+    await cliente.auth.signOut({ scope: "local" });
+
+  } catch {
+    mensagem.textContent =
+      "Ocorreu um erro de conexão. Tente novamente.";
+    botao.disabled = !autorizado;
+  }
+});
+</script>
+
+</body>
+</html>
